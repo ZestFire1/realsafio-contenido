@@ -1,0 +1,19 @@
+# Lo instala el panel 24/7. Publica los mods que sube el organizador; nadie más puede iniciarlo.
+name: Publicar mods
+on:
+  repository_dispatch:
+    types: [publicar-mods]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Juntar, comprobar y publicar
+        run: |
+          git clone --quiet --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" contenido
+          node contenido/.github/publicar-mods.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUBIDA: ${{ github.event.client_payload.subida }}
