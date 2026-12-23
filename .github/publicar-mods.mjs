@@ -60,15 +60,16 @@ try {
     const old = await call([200, 404], "GET", `/releases/tags/${encodeURIComponent(name)}`);
     if (old.status === 200) {
       // La página se cerró después de publicar: si están todos los archivos, no hay nada que repetir.
-      const there = new Set((await assets((await old.json()).id)).map((a) => a.name));
-      if (!mine.every((f) => there.has(f.sha256))) throw new Error(`Ya existe otra publicación con el nombre ${name}. Publica con un número de versión nuevo.`);
+      const there = new Map((await assets((await old.json()).id)).map((a) => [a.name, a]));
+      const same = (f, a) => a && a.size === f.size && (!a.digest || a.digest === `sha256:${f.sha256}`);
+      if (!mine.every((f) => same(f, there.get(f.name ?? f.sha256)))) throw new Error(`Ya existe otra publicación con el nombre ${name}. Publica con un número de versión nuevo.`);
       for (const f of mine) offset += f.size;
       continue;
     }
     const release = await json([201], "POST", "/releases", { tag_name: name, name: n ? `${title} (parte ${n + 1})` : title, body: notes, draft: true });
     drafts.push(release.id);
     const put = (asset, data) => call([201], "POST", `${UPLOADS_URL}/repos/${GITHUB_REPOSITORY}/releases/${release.id}/assets?name=${asset}`, data, { "content-type": "application/octet-stream" });
-    for (const f of mine) { const data = load(f); await put(f.sha256, data); console.log(`Subido ${f.sha256} (${f.size} bytes)`); }
+    for (const f of mine) { const data = load(f); await put(f.name ?? f.sha256, data); console.log(`Subido ${f.name ?? f.sha256} (${f.size} bytes)`); }
     if (!n) await put("manifest.json", Buffer.from(manifest));
   }
   // Se publican al final: nadie ve una Release incompleta.
