@@ -1,0 +1,1 @@
+import{Jt as e,Zt as t,t as n,w as r}from"./index-M8YEYg6y.js";import{t as i}from"./Participants-CBpgSACl.js";var a=t(e(),1);function o(){return r(n,{need:`participants.read`,children:r(a.Suspense,{children:r(i,{})})})}export{o as default};

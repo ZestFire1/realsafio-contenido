@@ -1,0 +1,1 @@
+var e=e=>e.find(e=>e.modpackVersion&&![`finished`,`archived`].includes(e.state))??e.find(e=>![`finished`,`archived`].includes(e.state))??e[0];export{e as t};
